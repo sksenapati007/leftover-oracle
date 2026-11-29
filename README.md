@@ -15,6 +15,19 @@ Live: **https://shubu-oracle-b6vfx.sprites.app** (works best on a phone: it open
 
 There's a **demo mode** that sends the texts a minute apart instead of over five days.
 
+## Demo test
+
+A real run in demo mode, on an iPhone. The Oracle read a fridge photo, saw 20 items and foretold one recipe built from them:
+
+<p>
+  <img src="docs/demo-prophecy.jpg" alt="The prophecy page: Garland of Sausage and Garden Roast with Cheesy Yogurt Drizzle, serves 4, about 45 minutes, above the fridge photo the Oracle read" width="260">
+  <img src="docs/demo-texts.jpg" alt="The Oracle's five texts, each marked sent: the sausage, broccoli, yogurt, carrots and cheese speaking in character" width="260">
+</p>
+
+The five texts then arrived on the phone as ntfy push notifications, in character:
+
+<p><img src="docs/demo-ntfy.jpg" alt="iPhone ntfy notifications from The Leftover Oracle: the yogurt sighs, its creamy heart broken by your silence; the broccoli crowns weep, recalling the oven's heat you promised" width="300"></p>
+
 ## How it works
 
 ```
@@ -36,10 +49,6 @@ phone ──photo──► shubu-oracle (Fly.io Sprite)
 3. Optional settings: `ORACLE_VISION_MODEL`, `ORACLE_VOICE_MODEL`, `ORACLE_NTFY_URL` (point it at your own ntfy server).
 
 Node.js 24, no dependencies, one file.
-
-## Design
-
-The interface follows Emil Kowalski's design-engineering principles: motion only where it carries meaning (a photo preview that fades in, a switch whose thumb slides, a short staggered entrance), animated with transform and opacity on a strong ease-out curve, under about 300 ms for anything you trigger. Buttons respond to a press; hover effects only appear on devices that hover; and everything holds still for people who ask their device for reduced motion. It passes an axe-core WCAG 2.2 AA audit on phone and desktop.
 
 ## License
 

@@ -116,15 +116,20 @@ Return {"reply": string, "followups": string[${pending.length}]}.` }], 3000);
 
 // ─────────────────────────────────────────── the texts (ntfy) and the schedule
 
-async function push(p: Prophecy, message: string, title = "The Leftover Oracle") {
+async function push(p: Prophecy, message: string, title = "The Leftover Oracle"): Promise<boolean> {
   try {
-    await fetch(`${NTFY}/${p.topic}`, { method: "POST", body: message, signal: AbortSignal.timeout(15_000),
-      // Header values must be ASCII; RFC 2047 encoding keeps the title's accents and dashes intact.
+    // Header values must be ASCII; RFC 2047 encoding keeps the title's accents and dashes intact.
+    const res = await fetch(`${NTFY}/${p.topic}`, { method: "POST", body: message, signal: AbortSignal.timeout(15_000),
       headers: { Title: `=?UTF-8?B?${Buffer.from(title).toString("base64")}?=`, Tags: "crystal_ball", Click: `https://${p.host}/p/${p.id}` } });
-  } catch { /* a missed push is retried by nothing; the message still shows on the prophecy page */ }
+    console.log(`push ${p.id} -> ${p.topic}: ${res.status}`);
+    return res.ok;
+  } catch (e) {
+    console.error(`push ${p.id} failed: ${(e as Error).message} ${((e as any).cause?.message) ?? ""}`);
+    return false;
+  }
 }
 setInterval(async () => {
-  for (const p of all) for (const f of p.followups) if (!f.sent && f.at <= Date.now()) { f.sent = true; save(); await push(p, f.text); }
+  for (const p of all) for (const f of p.followups) if (!f.sent && f.at <= Date.now()) { f.sent = await push(p, f.text); save(); }
 }, 20_000);
 
 // ─────────────────────────────────────────── pages
@@ -215,6 +220,8 @@ code{font:500 .9em ui-monospace,SFMono-Regular,Menlo,monospace;background:#0e0a1
 .sealed .dot{background:transparent;border:1.5px solid var(--faint)}
 .sealed .text{color:var(--faint);font-style:italic}
 .copy{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.75rem 0 0}
+.topic{display:grid;gap:.35rem;margin:1rem 0 0;padding:.9rem 1rem;border:1px solid var(--gold);border-radius:var(--r-sm);background:#0e0a14}
+.topic code{display:block;background:none;border:0;padding:0;font-size:1.15rem;font-weight:600;color:var(--gold);user-select:all;-webkit-user-select:all}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}
 @media (max-width:22rem){.actions{grid-template-columns:1fr}}
 .status{min-height:1.5rem;color:var(--muted);margin:.75rem 0 0;font-size:.95rem}
@@ -266,7 +273,7 @@ ${CAMERA}<strong>Photograph your fridge</strong><span class="hint" id="pick-hint
 <section class="panel" aria-labelledby="how"><h2 id="how">How it works</h2><ol class="steps">
 <li><span>Snap your fridge. The Oracle names what it sees, and the most suspicious item.</span></li>
 <li><span>It foretells one recipe that really works with what you have, plus the usual staples.</span></li>
-<li><span>It gives your prophecy its own private topic. Subscribe to it in the free <a href="https://ntfy.sh">ntfy</a> app (tap +, paste the topic) and it texts you in character after an hour, then on days 1, 2, 3 and 5.</span></li>
+<li><span>It gives your prophecy its own private topic. Subscribe to it in the free <a href="https://ntfy.sh">ntfy</a> app (tap +, paste the topic, which looks like <code>leftover-oracle-3f9a1c2b7d4e</code>) and it texts you in character after an hour, then on days 1, 2, 3 and 5.</span></li>
 <li><span>Tell it whether you cooked it or ordered takeout. It will take that personally.</span></li>
 </ol></section>
 <script>
@@ -291,7 +298,8 @@ f.addEventListener("submit",async(e)=>{e.preventDefault();const file=input.files
 function prophecyPage(p: Prophecy) {
   const follow = `<section class="panel" aria-labelledby="t"><h2 id="t">Get its texts</h2>
 <p class="meta">This topic is yours alone. In the free <a href="https://ntfy.sh">ntfy</a> app, tap + and paste it. ${p.demo ? "Demo mode: a new text every minute for five minutes." : "Texts arrive after an hour, then on days 1, 2, 3 and 5."}</p>
-<div class="copy"><code id="topic">${esc(p.topic)}</code><button type="button" class="btn ghost" data-copy="${esc(p.topic)}">Copy topic</button>
+<div class="topic"><span class="eyebrow" id="topic-label">Your topic</span><code id="topic" aria-labelledby="topic-label">${esc(p.topic)}</code></div>
+<div class="copy"><button type="button" class="btn" data-copy="${esc(p.topic)}">Copy topic</button>
 <a class="btn ghost" href="${NTFY}/${esc(p.topic)}">Open in browser</a></div></section>`;
   if (p.status === "divining") return shell("The Oracle is divining…", `<a class="back" href="/">← Consult again</a>
 <p class="eyebrow">Divining</p><h1>The Oracle gazes…</h1><div class="orb" aria-hidden="true"></div>
