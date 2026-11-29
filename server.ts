@@ -266,7 +266,7 @@ ${CAMERA}<strong>Photograph your fridge</strong><span class="hint" id="pick-hint
 <section class="panel" aria-labelledby="how"><h2 id="how">How it works</h2><ol class="steps">
 <li><span>Snap your fridge. The Oracle names what it sees, and the most suspicious item.</span></li>
 <li><span>It foretells one recipe that really works with what you have, plus the usual staples.</span></li>
-<li><span>Follow it in the free <a href="https://ntfy.sh">ntfy</a> app. It texts you in character after an hour, then on days 1, 2, 3 and 5.</span></li>
+<li><span>It gives your prophecy its own private topic. Subscribe to it in the free <a href="https://ntfy.sh">ntfy</a> app (tap +, paste the topic) and it texts you in character after an hour, then on days 1, 2, 3 and 5.</span></li>
 <li><span>Tell it whether you cooked it or ordered takeout. It will take that personally.</span></li>
 </ol></section>
 <script>
@@ -290,7 +290,7 @@ f.addEventListener("submit",async(e)=>{e.preventDefault();const file=input.files
 
 function prophecyPage(p: Prophecy) {
   const follow = `<section class="panel" aria-labelledby="t"><h2 id="t">Get its texts</h2>
-<p class="meta">Install the free <a href="https://ntfy.sh">ntfy</a> app and subscribe to this topic. ${p.demo ? "Demo mode: a new text every minute for five minutes." : "Texts arrive after an hour, then on days 1, 2, 3 and 5."}</p>
+<p class="meta">This topic is yours alone. In the free <a href="https://ntfy.sh">ntfy</a> app, tap + and paste it. ${p.demo ? "Demo mode: a new text every minute for five minutes." : "Texts arrive after an hour, then on days 1, 2, 3 and 5."}</p>
 <div class="copy"><code id="topic">${esc(p.topic)}</code><button type="button" class="btn ghost" data-copy="${esc(p.topic)}">Copy topic</button>
 <a class="btn ghost" href="${NTFY}/${esc(p.topic)}">Open in browser</a></div></section>`;
   if (p.status === "divining") return shell("The Oracle is divining…", `<a class="back" href="/">← Consult again</a>
