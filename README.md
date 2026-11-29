@@ -37,6 +37,10 @@ phone ──photo──► shubu-oracle (Fly.io Sprite)
 
 Node.js 24, no dependencies, one file.
 
+## Design
+
+The interface follows Emil Kowalski's design-engineering principles: motion only where it carries meaning (a photo preview that fades in, a switch whose thumb slides, a short staggered entrance), animated with transform and opacity on a strong ease-out curve, under about 300 ms for anything you trigger. Buttons respond to a press; hover effects only appear on devices that hover; and everything holds still for people who ask their device for reduced motion. It passes an axe-core WCAG 2.2 AA audit on phone and desktop.
+
 ## License
 
 MIT
